@@ -1,0 +1,20 @@
+body { background-color: #f8f9fa; }
+.sidebar { min-height: 100vh; background-color: #343a40; }
+.sidebar a { color: #cfd8dc; text-decoration: none; padding: 10px 15px; display: block; }
+.sidebar a:hover { background-color: #495057; color: #fff; }
+.sidebar a.active { background-color: #0d6efd; color: #fff; }
+.card-icon { font-size: 2rem; opacity: 0.5; }
+
+/* 
+    login.hrml
+*/
+.login-card {
+    max-width: 400px;
+    width: 100%;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+.brand-icon {
+    font-size: 3rem;
+    color: #0d6efd;
+}

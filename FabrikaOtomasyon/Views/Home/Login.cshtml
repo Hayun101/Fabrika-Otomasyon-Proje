@@ -1,0 +1,71 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fabrika Otomasyon - Yönetici Girişi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+            body {
+                background-color: #212529; 
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                height: 100vh;
+                margin: 0;
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            }
+            .login-card {
+                background: #ffffff;
+                padding: 40px;
+                border-radius: 12px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+                width: 100%;
+                max-width: 420px;
+            }
+            .login-icon {
+                font-size: 60px;
+                color: #0d6efd;
+                text-align: center;
+                display: block;
+                margin-bottom: 20px;
+            }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <i class="fa-solid fa-industry login-icon"></i>
+        <h4 class="text-center mb-4 fw-bold text-dark">Yönetici Girişi</h4>
+        
+        @if (ViewBag.Hata != null)
+        {
+            <div class="alert alert-danger text-center fw-bold">@ViewBag.Hata</div>
+        }
+
+        <form action="/Home/Login" method="post">
+            <div class="mb-3">
+                <label class="form-label text-muted fw-bold">Adınız</label>
+                <input type="text" name="ad" class="form-control" required placeholder="Örn: Patron">
+            </div>
+            <div class="mb-3">
+                <label class="form-label text-muted fw-bold">Soyadınız</label>
+                <input type="text" name="soyad" class="form-control" required placeholder="Örn: Sistem">
+            </div>
+            <div class="mb-4">
+                <label class="form-label text-muted fw-bold">Şifreniz</label>
+                <input type="password" name="sifre" class="form-control" required placeholder="******">
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-bold fs-5">
+                Giriş Yap <i class="fa-solid fa-right-to-bracket ms-2"></i>
+            </button>
+        </form>
+    </div>
+
+</body>
+</html>

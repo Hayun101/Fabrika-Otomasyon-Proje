@@ -1,0 +1,1181 @@
+﻿@using FabrikaOtomasyon.Models
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fabrika Otomasyon Sistemi</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="~/css/style.css">
+    <style>
+        .scrollable-table-container::-webkit-scrollbar { width: 6px; }
+        .scrollable-table-container::-webkit-scrollbar-thumb { background-color: #ccc; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <div class="container-fluid">
+        <div class="row">
+        
+            <nav class="col-md-2 d-none d-md-block sidebar py-3">
+                <h4 class="text-white text-center mb-4">Fabrika Otomasyon Sistemi</h4>
+                <a href="#" class="nav-link active" data-target="#dashboard-sec"><i class="fa-solid fa-chart-line me-2"></i> Dashboard</a>
+                <a href="#" class="nav-link" data-target="#makineler-sec"><i class="fa-solid fa-industry me-2"></i> Makineler</a>
+                <a href="#" class="nav-link" data-target="#calisanlar-sec"><i class="fa-solid fa-users me-2"></i> Çalışanlar</a>
+                <a href="#" class="nav-link" data-target="#alarmlar-sec"><i class="fa-solid fa-triangle-exclamation me-2"></i> Alarmlar</a>
+                <a href="#" class="nav-link" data-target="#uretim-sec"><i class="fa-solid fa-list-check me-2"></i> Üretim Emirleri</a>
+                <a href="#" class="nav-link" data-target="#urunler-sec"><i class="fas fa-boxes me-2"></i> Ürünler</a>
+                <a href="#" class="nav-link" data-target="#vardiyalar-sec"><i class="fa-solid fa-calendar-days me-2"></i> Vardiyalar</a>
+                <a href="#" class="nav-link" data-target="#bakim-sec"><i class="fa-solid fa-screwdriver-wrench me-2"></i> Bakım Geçmişi</a>
+                <a href="#" class="nav-link" data-target="#sensor-sec"><i class="fa-solid fa-microchip me-2"></i> Sensör Verileri</a>
+                <a href="#" class="nav-link" data-target="#loglar-sec"><i class="fa-solid fa-file-medical-alt me-2"></i> Sistem Logları</a>
+            </nav>
+
+            <main class="col-md-10 ms-sm-auto px-md-4 py-4">
+            
+                <div id="dashboard-sec" class="content-section">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Genel Durum (Dashboard)</h1>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card text-white bg-success mb-3">
+                                <div class="card-body d-flex justify-content-between align-items-center">
+                                    <div><h6 class="card-title">Aktif Makineler</h6><h2 id="makine_sayaci" class="mb-0">@ViewBag.AktifMakineSayisi</h2></div>
+                                    <i class="fa-solid fa-server card-icon"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card text-white bg-danger mb-3">
+                                <div class="card-body d-flex justify-content-between align-items-center">
+                                    <div><h6 class="card-title">Çözülmemiş Alarmlar</h6><h2 id="alarm_sayaci" class="mb-0">@ViewBag.CozulmemisAlarmSayisi</h2></div>
+                                    <i class="fa-solid fa-triangle-exclamation card-icon"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card text-white bg-primary mb-3">
+                                <div class="card-body d-flex justify-content-between align-items-center">
+                                    <div><h6 class="card-title">Tamamlanan Üretim</h6><h2 id="uretim_sayaci" class="mb-0">@ViewBag.TamamlananUretimSayisi</h2></div>
+                                    <i class="fa-solid fa-box-open card-icon"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card text-dark bg-warning mb-3">
+                                <div class="card-body d-flex justify-content-between align-items-center">
+                                    <div><h6 class="card-title">Sensör Verisi Sayısı</h6><h2 id="sensor_sayaci" class="mb-0">@ViewBag.ToplamSensorVerisi</h2></div>
+                                    <i class="fa-solid fa-temperature-high card-icon"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100">
+                                <div class="card-header bg-white fw-bold">Son Aktif Alarmlar</div>
+                                <div class="card-body p-0 scrollable-table-container" style="max-height: 300px; overflow-y: auto;">
+                                    <table id="dashboard-alarm-tablosu" class="table table-hover table-sm mb-0">
+                                        <thead style="position: sticky; top: 0; background-color: white; z-index: 1; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
+                                            <tr><th>Alarm Id</th><th>Makine Id</th><th>Hata Kodu</th><th>Zaman</th><th>İşlem</th></tr>
+                                        </thead>
+                                        <tbody>
+                                            @if (ViewBag.AlarmlarListesi != null)
+                                            {
+                                                @foreach (var alarm in ((IEnumerable<Alarm>)ViewBag.AlarmlarListesi).Where(a => a.cozuldu == false || a.cozuldu == null))
+                                                {
+                                                    <tr>
+                                                        <td class="ps-3">@alarm.alarm_id</td>
+                                                        <td>@alarm.makine_id</td>
+                                                        <td>@alarm.hata_kodu</td>
+                                                        <td>@alarm.zaman?.ToString("yyyy-MM-dd HH:mm")</td>
+                                                        <td><a href="/Home/DeleteAlarm/@alarm.alarm_id" class="btn btn-sm btn-outline-success py-0">Çözüldü İşaretle</a></td>
+                                                    </tr>
+                                                }
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100">
+                                <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                                    Anlık Sensör Durumu <i class="fa-solid fa-microchip text-muted"></i>
+                                </div>
+                                <div class="card-body p-0 scrollable-table-container" style="max-height: 300px; overflow-y: auto;">
+                                    <table class="table table-hover table-sm mb-0">
+                                        <thead style="position: sticky; top: 0; background-color: white; z-index: 1; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
+                                            <tr><th>Makine Id</th><th>Sensör Id</th><th>Sıcaklık</th><th>Basınç</th><th>Durum</th><th>İşlem</th></tr>
+                                        </thead>
+                                        <tbody>
+                                            @if (ViewBag.SensorVerileriListesi != null)
+                                            {
+                                                @foreach (var sensor in ((IEnumerable<SensorVerisi>)ViewBag.SensorVerileriListesi).OrderByDescending(s => s.zaman))
+                                                {
+                                                    <tr>
+                                                        <td class="ps-3">@sensor.makine_id</td>
+                                                        <td>@sensor.sensor_id</td>
+                                                        <td>@sensor.sicaklik°C</td>
+                                                        <td>@sensor.basinc Bar</td>
+                                                        <td>
+                                                            @if (sensor.sicaklik > 50 || sensor.basinc > 5) { <span class="text-danger"><i class="fa-solid fa-circle-exclamation"></i> Yüksek</span> }
+                                                            else { <span class="text-success"><i class="fa-solid fa-circle-check"></i> Normal</span> }
+                                                        </td>
+                                                        <td><a href="/Home/DeleteSensorVerisi/@sensor.sensor_id" class="btn btn-sm btn-danger py-0"><i class="fa-solid fa-trash"></i></a></td>
+                                                    </tr>
+                                                }
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100">
+                                <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                                    Geçmiş İşlemler ve Olay Kayıtları <i class="fa-solid fa-clock-rotate-left text-muted"></i>
+                                </div>
+                                <div class="card-body p-0 scrollable-table-container" style="max-height: 300px; overflow-y: auto;">
+                                    <table class="table table-hover table-sm mb-0">
+                                        <thead style="position: sticky; top: 0; background-color: white; z-index: 1; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
+                                            <tr><th>ID</th><th>Tablo</th><th>İşlem</th><th>Zaman</th></tr>
+                                        </thead>
+                                        <tbody>
+                                            @if (ViewBag.SistemLoglariListesi != null)
+                                            {
+                                                @foreach (var log in ((IEnumerable<SistemLogu>)ViewBag.SistemLoglariListesi).OrderByDescending(l => l.IslemTarihi))
+                                                {
+                                                    <tr>
+                                                        <td class="ps-3">@log.LogID</td>
+                                                        <td>@log.TabloAdi</td>
+                                                        <td>
+                                                            @if (log.IslemTipi == "INSERT") { <span class="badge bg-success">INSERT</span> }
+                                                            else if (log.IslemTipi == "UPDATE") { <span class="badge bg-warning text-dark">UPDATE</span> }
+                                                            else { <span class="badge bg-danger">DELETE</span> }
+                                                        </td>
+                                                        <td>@log.IslemTarihi.ToString("HH:mm:ss")</td>
+                                                    </tr>
+                                                }
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100">
+                                <div class="card-header bg-white fw-bold">Emir Listesi</div>
+                                <div class="card-body p-0 scrollable-table-container" style="max-height: 300px; overflow-y: auto;">
+                                    <table id="dashboard-uretim-tablosu" class="table table-hover table-sm mb-0">
+                                        <thead style="position: sticky; top: 0; background-color: white; z-index: 1; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
+                                            <tr><th>Üretim Id</th><th>Makine Id</th><th>Ürün Id</th><th>Hedef Adet</th><th>Üretilen Adet</th><th>Durum</th><th>İşlem</th></tr>
+                                        </thead>
+                                        <tbody>
+                                            @if (ViewBag.UretimEmirleriListesi != null)
+                                            {
+                                                @foreach (var uretim in ((IEnumerable<UretimEmri>)ViewBag.UretimEmirleriListesi).OrderByDescending(u => u.emir_tarihi))
+                                                {
+                                                    <tr>
+                                                        <td class="ps-3">@uretim.uretim_id</td>
+                                                        <td>@uretim.makine_id</td>
+                                                        <td>@uretim.urun_id</td>
+                                                        <td>@uretim.hedef_adet</td>
+                                                        <td>@uretim.uretilen_adet</td>
+                                                        <td>
+                                                            @if (uretim.durum == "Tamamlandı") { <span class="badge bg-success">Tamamlandı</span> }
+                                                            else if (uretim.durum == "Devam Ediyor") { <span class="badge bg-primary">Devam Ediyor</span> }
+                                                            else { <span class="badge bg-secondary">@uretim.durum</span> }
+                                                        </td>
+                                                        <td><a href="/Home/DeleteUretimEmri/@uretim.uretim_id" class="btn btn-sm btn-danger py-0"><i class="fa-solid fa-trash"></i></a></td>
+                                                    </tr>
+                                                }
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="makineler-sec" class="content-section d-none">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Makineler Yönetimi</h1>
+                    </div>
+                    <div class="card">
+                        <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                            <span>Makine Listesi</span>
+                            <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#makineModal">
+                                <i class="fa-solid fa-plus"></i> Yeni Makine Ekle
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <table id="makine-tablosu" class="table table-hover table-sm table-striped">
+                                <thead>
+                                    <tr><th>Makine Id</th><th>Makine Kodu</th><th>Departman</th><th>Aktif</th><th>İşlem</th></tr>
+                                </thead>
+                                <tbody>
+                                    @if (ViewBag.MakinelerListesi != null)
+                                    {
+                                        @foreach (var makine in ViewBag.MakinelerListesi)
+                                        {
+                                            <tr>
+                                                <td>@makine.makine_id</td>
+                                                <td>@makine.makine_kodu</td>
+                                                <td>@makine.departman</td>
+                                                <td>
+                                                    @if (makine.aktif == true) { <span class="badge bg-success">1 (Aktif)</span> }
+                                                    else { <span class="badge bg-danger">0 (Pasif)</span> }
+                                                </td>
+                                                <td>
+                                                    <button type="button" class="btn btn-sm btn-primary"><i class="fa-solid fa-pen"></i></button>
+                                                    <a href="/Home/DeleteMakine/@makine.makine_id" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i></a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="calisanlar-sec" class="content-section d-none">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Çalışanlar</h1>
+                    </div>
+                    <div class="card">
+                        <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                            <span>Personel Listesi</span>
+                            <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#calisanModal">
+                                <i class="fa-solid fa-plus"></i> Yeni Çalışan Ekle
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <table id="calisanlar-tablosu" class="table table-hover table-sm table-striped">
+                                <thead>
+                                    <tr><th>Çalışan Id</th><th>Ad</th><th>Soyad</th><th>Rol</th><th>İşlem</th></tr>
+                                </thead>
+                                <tbody>
+                                    @if (ViewBag.CalisanlarListesi != null)
+                                    {
+                                        @foreach (var calisan in ViewBag.CalisanlarListesi)
+                                        {
+                                            <tr>
+                                                <td>@calisan.calisan_id</td>
+                                                <td>@calisan.calisan_adi</td>
+                                                <td>@calisan.calisan_soyad</td>
+                                                <td><span class="badge bg-secondary">@calisan.rol</span></td>
+                                                <td>
+                                                    <button type="button" class="btn btn-sm btn-primary"><i class="fa-solid fa-pen"></i></button>
+                                                    <a href="/Home/DeleteCalisan/@calisan.calisan_id" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i></a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="alarmlar-sec" class="content-section d-none">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Tüm Alarmlar</h1>
+                    </div>
+                    <div class="card">
+                        <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                            <span>Alarm Listesi</span>
+                            <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#alarmModal">
+                                <i class="fa-solid fa-plus"></i> Manuel Alarm Ekle
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <table id="main-alarm-tablosu" class="table table-hover table-sm table-striped">
+                                <thead>
+                                    <tr><th>Alarm Id</th><th>Makine Id</th><th>Hata Kodu</th><th>Zaman</th><th>Son Durum</th><th>İşlem</th></tr>
+                                </thead>
+                                <tbody>
+                                    @if (ViewBag.AlarmlarListesi != null)
+                                    {
+                                        @foreach (var alarm in ViewBag.AlarmlarListesi)
+                                        {
+                                            <tr>
+                                                <td>@alarm.alarm_id</td>
+                                                <td>@alarm.makine_id</td>
+                                                <td>@alarm.hata_kodu</td>
+                                                <td>@alarm.zaman?.ToString("yyyy-MM-dd HH:mm")</td>
+                                                <td>
+                                                    @if (alarm.cozuldu == true) { <span class="badge bg-success">1 (Evet)</span> }
+                                                    else { <span class="badge bg-danger">0 (Hayır)</span> }
+                                                </td>
+                                                <td>
+                                                    <button type="button" class="btn btn-sm btn-primary"><i class="fa-solid fa-pen"></i></button>
+                                                    <a href="/Home/DeleteAlarm/@alarm.alarm_id" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i></a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="uretim-sec" class="content-section d-none">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Üretim Emirleri</h1>
+                    </div>
+                    <div class="card">
+                        <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                            <span>Emir Listesi</span>
+                            <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#uretimModal">
+                                <i class="fa-solid fa-plus"></i> Yeni Emir Ekle
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <table id="uretim-tablosu" class="table table-hover table-sm table-striped">
+                                <thead>
+                                    <tr><th>Üretim Id</th><th>Makine Id</th><th>Ürün Id</th><th>Hedef Adet</th><th>Üretilen Adet</th><th>Durum</th><th>Emir Tarihi</th><th>İşlem</th></tr>
+                                </thead>
+                                <tbody>
+                                    @if (ViewBag.UretimEmirleriListesi != null)
+                                    {
+                                        @foreach (var uretim in ViewBag.UretimEmirleriListesi)
+                                        {
+                                            <tr>
+                                                <td>@uretim.uretim_id</td>
+                                                <td>@uretim.makine_id</td>
+                                                <td>@uretim.urun_id</td>
+                                                <td>@uretim.hedef_adet</td>
+                                                <td>@uretim.uretilen_adet</td>
+                                                <td>
+                                                    @if (uretim.durum == "Tamamlandı") { <span class="badge bg-success">Tamamlandı</span> }
+                                                    else if (uretim.durum == "Devam Ediyor") { <span class="badge bg-primary">Devam Ediyor</span> }
+                                                    else { <span class="badge bg-secondary">@uretim.durum</span> }
+                                                </td>
+                                                <td>@uretim.emir_tarihi?.ToString("yyyy-MM-dd HH:mm")</td>
+                                                <td>
+                                                    <button type="button" class="btn btn-sm btn-primary"><i class="fa-solid fa-pen"></i></button>
+                                                    <a href="/Home/DeleteUretimEmri/@uretim.uretim_id" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i></a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="urunler-sec" class="content-section d-none">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Ürünler Yönetimi</h1>
+                    </div>
+                    <div class="card">
+                        <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                            <span>Ürün Listesi</span>
+                            <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#urunModal">
+                                <i class="fa-solid fa-plus"></i> Yeni Ürün Ekle
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <table id="urunler-tablosu" class="table table-hover table-sm table-striped">
+                                <thead>
+                                    <tr><th>Ürün Id</th><th>Ürün Kodu</th><th>Ürün Adı</th><th>Birim Ağırlık</th><th>İşlem</th></tr>
+                                </thead>
+                                <tbody>
+                                    @if (ViewBag.UrunlerListesi != null)
+                                    {
+                                        @foreach (var urun in ViewBag.UrunlerListesi)
+                                        {
+                                            <tr>
+                                                <td>@urun.urun_id</td>
+                                                <td>@urun.urun_kodu</td>
+                                                <td>@urun.urun_adi</td>
+                                                <td>@urun.birim_agirlik</td>
+                                                <td>
+                                                    <button type="button" class="btn btn-sm btn-primary"><i class="fa-solid fa-pen"></i></button>
+                                                    <a href="/Home/DeleteUrun/@urun.urun_id" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i></a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="vardiyalar-sec" class="content-section d-none">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Vardiyalar</h1>
+                    </div>
+                    <div class="card">
+                        <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                            <span>Vardiya Listesi</span>
+                            <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#vardiyaModal">
+                                <i class="fa-solid fa-plus"></i> Yeni Vardiya Ekle
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <table id="vardiyalar-tablosu" class="table table-hover table-sm table-striped">
+                                <thead>
+                                    <tr><th>Vardiya Id</th><th>Çalışan Id</th><th>Başlangıç</th><th>Bitiş</th><th>Tarih</th><th>İşlem</th></tr>
+                                </thead>
+                                <tbody>
+                                    @if (ViewBag.VardiyalarListesi != null)
+                                    {
+                                        @foreach (var vardiya in ViewBag.VardiyalarListesi)
+                                        {
+                                            <tr>
+                                                <td>@vardiya.vardiya_id</td>
+                                                <td>@vardiya.calisan_id</td>
+                                                <td>@vardiya.baslangic_saat.ToString(@"hh\:mm")</td>
+                                                <td>@vardiya.bitis_saat.ToString(@"hh\:mm")</td>
+                                                <td>@vardiya.vardiya_tarihi?.ToString("yyyy-MM-dd")</td>
+                                                <td>
+                                                    <button type="button" class="btn btn-sm btn-primary"><i class="fa-solid fa-pen"></i></button>
+                                                    <a href="/Home/DeleteVardiya/@vardiya.vardiya_id" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i></a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="bakim-sec" class="content-section d-none">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Bakım Geçmişi</h1>
+                    </div>
+                    <div class="card">
+                        <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                            <span>Bakım Kayıtları</span>
+                            <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#bakimModal">
+                                <i class="fa-solid fa-plus"></i> Bakım Kaydı Ekle
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <table id="bakim-tablosu" class="table table-hover table-sm table-striped">
+                                <thead>
+                                    <tr><th>Bakım Id</th><th>Makine Id</th><th>Tarih</th><th>Tür</th><th>Açıklama</th><th>İşlem</th></tr>
+                                </thead>
+                                <tbody>
+                                    @if (ViewBag.BakimGecmisiListesi != null)
+                                    {
+                                        @foreach (var bakim in ViewBag.BakimGecmisiListesi)
+                                        {
+                                            <tr>
+                                                <td>@bakim.bakim_id</td>
+                                                <td>@bakim.makine_id</td>
+                                                <td>@bakim.bakim_tarihi?.ToString("yyyy-MM-dd")</td>
+                                                <td>@bakim.bakim_turu</td>
+                                                <td>@bakim.aciklama</td>
+                                                <td>
+                                                    <button type="button" class="btn btn-sm btn-primary"><i class="fa-solid fa-pen"></i></button>
+                                                    <a href="/Home/DeleteBakimGecmisi/@bakim.bakim_id" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i></a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="sensor-sec" class="content-section d-none">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Sensör Verileri</h1>
+                    </div>
+                    <div class="card">
+                        <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                            <span>Sensör Ölçümleri</span>
+                            <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#sensorModal">
+                                <i class="fa-solid fa-plus"></i> Veri Ekle
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <table id="sensor-tablosu" class="table table-hover table-sm table-striped">
+                                <thead>
+                                    <tr><th>Sensör Id</th><th>Makine Id</th><th>Sıcaklık</th><th>Basınç</th><th>Zaman</th><th>İşlem</th></tr>
+                                </thead>
+                                <tbody>
+                                    @if (ViewBag.SensorVerileriListesi != null)
+                                    {
+                                        @foreach (var sensor in ViewBag.SensorVerileriListesi)
+                                        {
+                                            <tr>
+                                                <td>@sensor.sensor_id</td>
+                                                <td>@sensor.makine_id</td>
+                                                <td>@sensor.sicaklik</td>
+                                                <td>@sensor.basinc</td>
+                                                <td>@sensor.zaman?.ToString("yyyy-MM-dd HH:mm")</td>
+                                                <td>
+                                                    <button type="button" class="btn btn-sm btn-primary"><i class="fa-solid fa-pen"></i></button>
+                                                    <a href="/Home/DeleteSensorVerisi/@sensor.sensor_id" class="btn btn-sm btn-danger"><i class="fa-solid fa-trash"></i></a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="loglar-sec" class="content-section d-none">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Sistem Logları</h1>
+                    </div>
+                    <div class="card">
+                        <div class="card-header bg-white fw-bold">Geçmiş İşlemler ve Olay Kayıtları</div>
+                        <div class="card-body">
+                            <table class="table table-hover table-sm table-striped">
+                                <thead>
+                                    <tr><th>Log Id</th><th>Tablo Adı</th><th>İşlem Tipi</th><th>İşlem Tarihi</th></tr>
+                                </thead>
+                                <tbody>
+                                    @if (ViewBag.SistemLoglariListesi != null)
+                                    {
+                                        @foreach (var log in ViewBag.SistemLoglariListesi)
+                                        {
+                                            <tr>
+                                                <td>@log.LogID</td>
+                                                <td>@log.TabloAdi</td>
+                                                <td>
+                                                    @if (log.IslemTipi == "INSERT") { <span class="badge bg-success">INSERT</span> }
+                                                    else if (log.IslemTipi == "UPDATE") { <span class="badge bg-warning text-dark">UPDATE</span> }
+                                                    else { <span class="badge bg-danger">DELETE</span> }
+                                                </td>
+                                                <td>@log.IslemTarihi?.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <div class="modal fade" id="makineModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Makine Bilgileri</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <form id="makineForm" action="/Home/AddMakine" method="post">
+                        <div class="mb-3"><label class="form-label">Makine Kodu</label><input type="text" name="makine_kodu" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Departman</label><input type="text" name="departman" class="form-control"></div>
+                        <div class="mb-3 form-check"><input type="checkbox" name="aktif" value="true" class="form-check-input" checked><label class="form-check-label">Aktif</label></div>
+                        <div class="text-end"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button> <button type="submit" class="btn btn-primary">Kaydet</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="alarmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Manuel Alarm Ekle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <form id="alarmForm" action="/Home/AddAlarm" method="post">
+                        <div class="mb-3"><label class="form-label">Makine Id</label><input type="number" name="makine_id" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Hata Kodu</label><input type="text" name="hata_kodu" class="form-control" required></div>
+                        <div class="mb-3 form-check"><input type="checkbox" name="cozuldu" value="true" class="form-check-input"><label class="form-check-label">Çözüldü Olarak İşaretle</label></div>
+                        <div class="text-end"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button> <button type="submit" class="btn btn-primary">Kaydet</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="uretimModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Üretim Emri Ekle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <form id="uretimForm" action="/Home/AddUretimEmri" method="post">
+                        <div class="mb-3"><label class="form-label">Makine Id</label><input type="number" name="makine_id" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Ürün Id</label><input type="number" name="urun_id" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Hedef Adet</label><input type="number" name="hedef_adet" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Üretilen Adet</label><input type="number" name="uretilen_adet" class="form-control" value="0"></div>
+                        <div class="mb-3">
+                            <label class="form-label">Durum</label>
+                            <select name="durum" class="form-select">
+                                <option value="Beklemede">Beklemede</option>
+                                <option value="Devam Ediyor">Devam Ediyor</option>
+                                <option value="Tamamlandı">Tamamlandı</option>
+                            </select>
+                        </div>
+                        <div class="text-end"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button> <button type="submit" class="btn btn-primary">Kaydet</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="urunModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Yeni Ürün Ekle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <form id="urunForm" action="/Home/AddUrun" method="post">
+                        <div class="mb-3"><label class="form-label">Ürün Kodu</label><input type="text" name="urun_kodu" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Ürün Adı</label><input type="text" name="urun_adi" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Birim Ağırlık</label><input type="number" step="0.01" name="birim_agirlik" class="form-control" value="0"></div>
+                        <div class="text-end"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button> <button type="submit" class="btn btn-primary">Kaydet</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="modal fade" id="calisanModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Yeni Çalışan Ekle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <form id="calisanForm" action="/Home/AddCalisan" method="post">
+                        <div class="mb-3"><label class="form-label">Ad</label><input type="text" name="calisan_adi" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Soyad</label><input type="text" name="calisan_soyad" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Rol (yönetici, operator vb.)</label><input type="text" name="rol" class="form-control" required></div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Şifre</label>
+                            <input type="text" name="sifre" class="form-control" placeholder="Şifresiz olması için boş bırakın">
+                        </div>
+                        
+                        <div class="text-end"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button> <button type="submit" class="btn btn-primary">Kaydet</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="vardiyaModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Vardiya Ekle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <form id="vardiyaForm" action="/Home/AddVardiya" method="post">
+                        <div class="mb-3"><label class="form-label">Çalışan Id</label><input type="number" name="calisan_id" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Başlangıç Saati</label><input type="time" name="baslangic_saat" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Bitiş Saati</label><input type="time" name="bitis_saat" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Tarih</label><input type="date" name="vardiya_tarihi" class="form-control" required></div>
+                        <div class="text-end"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button> <button type="submit" class="btn btn-primary">Kaydet</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="bakimModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Bakım Kaydı Ekle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <form id="bakimForm" action="/Home/AddBakim" method="post">
+                        <div class="mb-3"><label class="form-label">Makine Id</label><input type="number" name="makine_id" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Tarih</label><input type="date" name="bakim_tarihi" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Tür (Periyodik, Arıza vb.)</label><input type="text" name="bakim_turu" class="form-control"></div>
+                        <div class="mb-3"><label class="form-label">Açıklama</label><input type="text" name="aciklama" class="form-control"></div>
+                        <div class="text-end"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button> <button type="submit" class="btn btn-primary">Kaydet</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="sensorModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Sensör Verisi Ekle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <form id="sensorForm" action="/Home/AddSensor" method="post">
+                        <div class="mb-3"><label class="form-label">Makine Id</label><input type="number" name="makine_id" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Sıcaklık</label><input type="number" step="0.01" name="sicaklik" class="form-control"></div>
+                        <div class="mb-3"><label class="form-label">Basınç</label><input type="number" step="0.01" name="basinc" class="form-control"></div>
+                        <div class="text-end"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button> <button type="submit" class="btn btn-primary">Kaydet</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="makineModalUpdate" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Makine Güncelle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <form action="/Home/UpdateMakine" method="post">
+                        <input type="hidden" name="makine_id" id="u_makine_id">
+                        <div class="mb-3"><label class="form-label">Makine Kodu</label><input type="text" name="makine_kodu" id="u_makine_kodu" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Departman</label><input type="text" name="departman" id="u_departman" class="form-control"></div>
+                        <div class="mb-3 form-check"><input type="checkbox" name="aktif" id="u_makine_aktif" value="true" class="form-check-input"><label class="form-check-label">Aktif</label></div>
+                        <div class="text-end"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button> <button type="submit" class="btn btn-primary">Güncelle</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="modal fade" id="calisanModalUpdate" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Çalışan Güncelle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <form action="/Home/UpdateCalisan" method="post">
+                        <input type="hidden" name="calisan_id" id="u_calisan_id">
+                        <div class="mb-3"><label class="form-label">Ad</label><input type="text" name="calisan_adi" id="u_calisan_adi" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Soyad</label><input type="text" name="calisan_soyad" id="u_calisan_soyad" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Rol</label><input type="text" name="rol" id="u_calisan_rol" class="form-control" required></div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Yeni Şifre Belirle</label>
+                            <input type="text" name="sifre" id="u_calisan_sifre" class="form-control" placeholder="Eski şifreyi korumak için boş bırakın">
+                        </div>
+
+                        <div class="text-end"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button> <button type="submit" class="btn btn-primary">Güncelle</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="alarmModalUpdate" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Alarm Güncelle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <form action="/Home/UpdateAlarm" method="post">
+                        <input type="hidden" name="alarm_id" id="u_alarm_id">
+                        <div class="mb-3"><label class="form-label">Makine Id</label><input type="number" name="makine_id" id="u_alarm_makine" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Hata Kodu</label><input type="text" name="hata_kodu" id="u_alarm_kodu" class="form-control" required></div>
+                        <div class="mb-3 form-check"><input type="checkbox" name="cozuldu" id="u_alarm_cozuldu" value="true" class="form-check-input"><label class="form-check-label">Çözüldü Olarak İşaretle</label></div>
+                        <div class="text-end"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button> <button type="submit" class="btn btn-primary">Güncelle</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="uretimModalUpdate" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Üretim Emri Güncelle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <form action="/Home/UpdateUretimEmri" method="post">
+                        <input type="hidden" name="uretim_id" id="u_uretim_id">
+                        <div class="mb-3"><label class="form-label">Makine Id</label><input type="number" name="makine_id" id="u_uretim_makine" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Ürün Id</label><input type="number" name="urun_id" id="u_uretim_urun" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Hedef Adet</label><input type="number" name="hedef_adet" id="u_uretim_hedef" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Üretilen Adet</label><input type="number" name="uretilen_adet" id="u_uretim_uretilen" class="form-control"></div>
+                        <div class="mb-3">
+                            <label class="form-label">Durum</label>
+                            <select name="durum" id="u_uretim_durum" class="form-select">
+                                <option value="Beklemede">Beklemede</option>
+                                <option value="Devam Ediyor">Devam Ediyor</option>
+                                <option value="Tamamlandı">Tamamlandı</option>
+                            </select>
+                        </div>
+                        <div class="text-end"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button> <button type="submit" class="btn btn-primary">Güncelle</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="urunModalUpdate" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Ürün Güncelle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <form action="/Home/UpdateUrun" method="post">
+                        <input type="hidden" name="urun_id" id="u_urun_id">
+                        <div class="mb-3"><label class="form-label">Ürün Kodu</label><input type="text" name="urun_kodu" id="u_urun_kodu" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Ürün Adı</label><input type="text" name="urun_adi" id="u_urun_adi" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Birim Ağırlık</label><input type="number" step="0.01" name="birim_agirlik" id="u_urun_agirlik" class="form-control" required></div>
+                        <div class="text-end"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button> <button type="submit" class="btn btn-primary">Güncelle</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="vardiyaModalUpdate" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Vardiya Güncelle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <form action="/Home/UpdateVardiya" method="post">
+                        <input type="hidden" name="vardiya_id" id="u_vardiya_id">
+                        <div class="mb-3"><label class="form-label">Çalışan Id</label><input type="number" name="calisan_id" id="u_vardiya_calisan" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Başlangıç</label><input type="time" name="baslangic_saat" id="u_vardiya_bas" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Bitiş</label><input type="time" name="bitis_saat" id="u_vardiya_bit" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Tarih</label><input type="date" name="vardiya_tarihi" id="u_vardiya_tarih" class="form-control" required></div>
+                        <div class="text-end"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button> <button type="submit" class="btn btn-primary">Güncelle</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="bakimModalUpdate" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Bakım Güncelle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <form action="/Home/UpdateBakim" method="post">
+                        <input type="hidden" name="bakim_id" id="u_bakim_id">
+                        <div class="mb-3"><label class="form-label">Makine Id</label><input type="number" name="makine_id" id="u_bakim_makine" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Tarih</label><input type="date" name="bakim_tarihi" id="u_bakim_tarih" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Tür</label><input type="text" name="bakim_turu" id="u_bakim_tur" class="form-control"></div>
+                        <div class="mb-3"><label class="form-label">Açıklama</label><input type="text" name="aciklama" id="u_bakim_aciklama" class="form-control"></div>
+                        <div class="text-end"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button> <button type="submit" class="btn btn-primary">Güncelle</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="sensorModalUpdate" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title">Sensör Güncelle</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <form action="/Home/UpdateSensor" method="post">
+                        <input type="hidden" name="sensor_id" id="u_sensor_id">
+                        <div class="mb-3"><label class="form-label">Makine Id</label><input type="number" name="makine_id" id="u_sensor_makine" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label">Sıcaklık</label><input type="number" step="0.01" name="sicaklik" id="u_sensor_sicaklik" class="form-control"></div>
+                        <div class="mb-3"><label class="form-label">Basınç</label><input type="number" step="0.01" name="basinc" id="u_sensor_basinc" class="form-control"></div>
+                        <div class="text-end"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button> <button type="submit" class="btn btn-primary">Güncelle</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const navLinks = document.querySelectorAll('.sidebar .nav-link');
+            const sections = document.querySelectorAll('.content-section');
+            const alarmElementi = document.getElementById("alarm_sayaci");
+            const makineElementi = document.getElementById("makine_sayaci");
+            const uretimElementi = document.getElementById("uretim_sayaci");
+            const sensorElementi = document.getElementById("sensor_sayaci");
+
+    
+            function sayaciGuncelle() {
+                if (alarmElementi) {
+                    let cozulmemisAlarmSayisi = 0;
+                    const alarmSatirlari = document.querySelectorAll("#main-alarm-tablosu tbody tr");
+                    if (alarmSatirlari) {
+                        alarmSatirlari.forEach(satir => {
+                            const durumHucresi = satir.cells[4];
+                            if (durumHucresi && durumHucresi.innerText.includes("0")) cozulmemisAlarmSayisi++;
+                        });
+                        alarmElementi.innerText = cozulmemisAlarmSayisi;
+                    }
+                }
+                if (makineElementi) {
+                    let aktifMakineSayisi = 0;
+                    const makineSatirlari = document.querySelectorAll("#makine-tablosu tbody tr");
+                    if (makineSatirlari) {
+                        makineSatirlari.forEach(satir => {
+                            const durumHucresi = satir.cells[3];
+                            if (durumHucresi && durumHucresi.innerText.includes("Aktif")) aktifMakineSayisi++;
+                        });
+                        makineElementi.innerText = aktifMakineSayisi;
+                    }
+                }
+                if (uretimElementi) {
+                    let tamamlananUretimSayisi = 0;
+                    const uretimSatirlari = document.querySelectorAll("#uretim-tablosu tbody tr");
+                    if (uretimSatirlari) {
+                        uretimSatirlari.forEach(satir => {
+                            const durumHucresi = satir.cells[5];
+                            if (durumHucresi && durumHucresi.innerText.includes("Tamamlandı")) tamamlananUretimSayisi++;
+                        });
+                        uretimElementi.innerText = tamamlananUretimSayisi;
+                    }
+                }
+                if (sensorElementi) {
+                    const sensorTablo = document.querySelectorAll("#sensor-tablosu tbody tr");
+                    if (sensorTablo) sensorElementi.innerText = sensorTablo.length;
+                }
+            }
+
+            sayaciGuncelle();
+
+            // --- MENÜ GEÇİŞLERİ GEMINIDEN YARARLANILDI ---
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    sections.forEach(sec => sec.classList.add('d-none'));
+                    const targetId = this.getAttribute('data-target');
+                    if(targetId && targetId !== "#") {
+                        const targetSection = document.querySelector(targetId);
+                        if(targetSection) targetSection.classList.remove('d-none');
+                    }
+                });
+            });
+
+            // --- ORTAK GÖRSEL EFEKT FONKSİYONU GEMINIDEN YARARLANILDI ---
+            function satiriHazirla(row) {
+                if(row) {
+                    row.style.transition = "all 0.4s ease";
+                    row.style.opacity = '0';
+                    row.style.transform = "translateX(20px)";
+                }
+            }
+
+
+            document.body.addEventListener('click', function(e) {
+                const deleteBtn = e.target.closest('a.btn-danger');
+                if (deleteBtn) {
+                    e.preventDefault(); 
+                    
+                    const url = deleteBtn.getAttribute('href');
+                    const row = deleteBtn.closest('tr');
+
+                    deleteBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+                    deleteBtn.style.pointerEvents = 'none';
+
+                    fetch(url, { method: 'GET' })
+                    .then(response => {
+                        if (response.ok) {
+                            deleteBtn.innerHTML = '<i class="fa-solid fa-check"></i>';
+                            satiriHazirla(row);
+                            
+                            const satirId = row.cells[0].innerText.trim();
+                            const isUretim = row.closest('#uretim-tablosu') || row.closest('#dashboard-uretim-tablosu');
+                            const isAlarm = row.closest('#main-alarm-tablosu') || row.closest('#dashboard-alarm-tablosu');
+                            
+                            let mirrorRow = null;
+                            if(isUretim) {
+                                const otherTable = row.closest('#uretim-tablosu') ? document.querySelectorAll('#dashboard-uretim-tablosu tbody tr') : document.querySelectorAll('#uretim-tablosu tbody tr');
+                                otherTable.forEach(tr => { if(tr.cells[0].innerText.trim() === satirId) mirrorRow = tr; });
+                            } else if (isAlarm) {
+                                const otherTable = row.closest('#main-alarm-tablosu') ? document.querySelectorAll('#dashboard-alarm-tablosu tbody tr') : document.querySelectorAll('#main-alarm-tablosu tbody tr');
+                                otherTable.forEach(tr => { if(tr.cells[0].innerText.trim() === satirId) mirrorRow = tr; });
+                            }
+                            
+                            if(mirrorRow) satiriHazirla(mirrorRow);
+
+                            setTimeout(() => { 
+                                row.remove(); 
+                                if(mirrorRow) mirrorRow.remove();
+                                sayaciGuncelle(); 
+                            }, 400);
+                        }
+                    })
+                    .catch(error => console.error('Hata:', error));
+                }
+
+                const resolveBtn = e.target.closest('a.btn-outline-success');
+                if (resolveBtn) {
+                    e.preventDefault();
+                    
+                    const url = resolveBtn.getAttribute('href');
+                    const row = resolveBtn.closest('tr');
+
+                    resolveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+                    resolveBtn.style.pointerEvents = 'none';
+
+                    fetch(url, { method: 'GET' })
+                    .then(response => {
+                        if(response.ok) {
+                            const alarmId = row.cells[0].innerText.trim();
+                            const mainTableRows = document.querySelectorAll('#main-alarm-tablosu tbody tr');
+                            let mainRow = null;
+                            mainTableRows.forEach(tr => {
+                                if(tr.cells[0].innerText.trim() === alarmId) mainRow = tr;
+                            });
+
+                            satiriHazirla(row);
+                            if(mainRow) {
+                                mainRow.cells[4].innerHTML = '<span class="badge bg-success">1 (Evet)</span>';
+                                const mainBtn = mainRow.querySelector('.btn-danger').previousElementSibling;
+                                if(mainBtn) mainBtn.remove();
+                            }
+
+                            setTimeout(() => {
+                                row.remove();
+                                sayaciGuncelle();
+                            }, 400);
+                        }
+                    });
+                }
+                
+                // Tablo satırından veri okuyup Güncelleme Modal'ına otomatik doldurma Fonksiyonu Claude Coddan yararlanılmıştır.
+                const editBtn = e.target.closest('table .btn-primary');
+                if (editBtn) {
+                    const row = editBtn.closest('tr');
+                    const tableId = row.closest('table').id;
+                    let modalId = '';
+                    
+                    if(tableId === 'makine-tablosu') {
+                        document.getElementById('u_makine_id').value = row.cells[0].innerText.trim();
+                        document.getElementById('u_makine_kodu').value = row.cells[1].innerText.trim();
+                        document.getElementById('u_departman').value = row.cells[2].innerText.trim();
+                        document.getElementById('u_makine_aktif').checked = row.cells[3].innerText.includes('1');
+                        modalId = '#makineModalUpdate';
+                    } 
+                    else if (tableId === 'calisanlar-tablosu') {
+                        document.getElementById('u_calisan_id').value = row.cells[0].innerText.trim();
+                        document.getElementById('u_calisan_adi').value = row.cells[1].innerText.trim();
+                        document.getElementById('u_calisan_soyad').value = row.cells[2].innerText.trim();
+                        document.getElementById('u_calisan_rol').value = row.cells[3].innerText.trim();
+    
+                        document.getElementById('u_calisan_sifre').value = ''; 
+    
+                        modalId = '#calisanModalUpdate';
+                    }
+                    else if (tableId === 'main-alarm-tablosu') {
+                        document.getElementById('u_alarm_id').value = row.cells[0].innerText.trim();
+                        document.getElementById('u_alarm_makine').value = row.cells[1].innerText.trim();
+                        document.getElementById('u_alarm_kodu').value = row.cells[2].innerText.trim();
+                        document.getElementById('u_alarm_cozuldu').checked = row.cells[4].innerText.includes('1');
+                        modalId = '#alarmModalUpdate';
+                    } 
+                    else if (tableId === 'uretim-tablosu' || tableId === 'dashboard-uretim-tablosu') {
+                        document.getElementById('u_uretim_id').value = row.cells[0].innerText.trim();
+                        document.getElementById('u_uretim_makine').value = row.cells[1].innerText.trim();
+                        document.getElementById('u_uretim_urun').value = row.cells[2].innerText.trim();
+                        document.getElementById('u_uretim_hedef').value = row.cells[3].innerText.trim();
+                        document.getElementById('u_uretim_uretilen').value = row.cells[4].innerText.trim();
+                        document.getElementById('u_uretim_durum').value = row.cells[5].innerText.trim();
+                        modalId = '#uretimModalUpdate';
+                    } 
+                    else if (tableId === 'urunler-tablosu') {
+                        document.getElementById('u_urun_id').value = row.cells[0].innerText.trim();
+                        document.getElementById('u_urun_kodu').value = row.cells[1].innerText.trim();
+                        document.getElementById('u_urun_adi').value = row.cells[2].innerText.trim();
+                        document.getElementById('u_urun_agirlik').value = row.cells[3].innerText.trim();
+                        modalId = '#urunModalUpdate';
+                    } 
+                    else if (tableId === 'vardiyalar-tablosu') {
+                        document.getElementById('u_vardiya_id').value = row.cells[0].innerText.trim();
+                        document.getElementById('u_vardiya_calisan').value = row.cells[1].innerText.trim();
+                        document.getElementById('u_vardiya_bas').value = row.cells[2].innerText.trim();
+                        document.getElementById('u_vardiya_bit').value = row.cells[3].innerText.trim();
+                        document.getElementById('u_vardiya_tarih').value = row.cells[4].innerText.trim();
+                        modalId = '#vardiyaModalUpdate';
+                    } 
+                    else if (tableId === 'bakim-tablosu') {
+                        document.getElementById('u_bakim_id').value = row.cells[0].innerText.trim();
+                        document.getElementById('u_bakim_makine').value = row.cells[1].innerText.trim();
+                        document.getElementById('u_bakim_tarih').value = row.cells[2].innerText.trim();
+                        document.getElementById('u_bakim_tur').value = row.cells[3].innerText.trim();
+                        document.getElementById('u_bakim_aciklama').value = row.cells[4].innerText.trim();
+                        modalId = '#bakimModalUpdate';
+                    } 
+                    else if (tableId === 'sensor-tablosu') {
+                        document.getElementById('u_sensor_id').value = row.cells[0].innerText.trim();
+                        document.getElementById('u_sensor_makine').value = row.cells[1].innerText.trim();
+                        document.getElementById('u_sensor_sicaklik').value = row.cells[2].innerText.replace('°C','').trim();
+                        document.getElementById('u_sensor_basinc').value = row.cells[3].innerText.replace(' Bar','').trim();
+                        modalId = '#sensorModalUpdate';
+                    }
+                    
+                    if(modalId) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const modalElement = document.querySelector(modalId);
+                        let myModal = bootstrap.Modal.getInstance(modalElement);
+                        if (!myModal) { myModal = new bootstrap.Modal(modalElement); }
+                        myModal.show();
+                    }
+                }
+            });
+
+
+            // Gölge Yenileme (Shadow Fetch) ve DOM Parçalama Fonksiyonu Geminiden yararlanılmıştır.
+            document.body.addEventListener('submit', function(e) {
+                const form = e.target;
+                
+                if (form.closest('.modal')) {
+                    e.preventDefault();
+
+                    const submitBtn = form.querySelector('button[type="submit"]');
+                    const originalText = submitBtn ? submitBtn.innerHTML : 'Kaydet';
+                    
+                    if (submitBtn) {
+                        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> İşleniyor...';
+                        submitBtn.disabled = true;
+                    }
+
+                    const url = form.getAttribute('action');
+                    const formData = new FormData(form);
+
+                    fetch(url, {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            fetch(window.location.href)
+                            .then(res => res.text())
+                            .then(html => {
+                                const parser = new DOMParser();
+                                const doc = parser.parseFromString(html, 'text/html');
+                                
+                                document.querySelectorAll('table tbody').forEach(tbody => {
+                                    const tableId = tbody.closest('table').id;
+                                    if(tableId) {
+                                        const newTbody = doc.querySelector(`#${tableId} tbody`);
+                                        if(newTbody) tbody.innerHTML = newTbody.innerHTML;
+                                    }
+                                });
+
+                                sayaciGuncelle();
+                                
+                                const modalInstance = bootstrap.Modal.getInstance(form.closest('.modal'));
+                                if (modalInstance) modalInstance.hide();
+                                form.reset();
+                                
+                                if (submitBtn) {
+                                    submitBtn.innerHTML = originalText;
+                                    submitBtn.disabled = false;
+                                }
+                            });
+                        } else {
+                            alert("Veritabanı işlemi sırasında bir hata oluştu!");
+                            if (submitBtn) {
+                                submitBtn.innerHTML = originalText;
+                                submitBtn.disabled = false;
+                            }
+                        }
+                    })
+                    .catch(err => { 
+                        console.error('Hata:', err); 
+                        if (submitBtn) submitBtn.disabled = false; 
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
